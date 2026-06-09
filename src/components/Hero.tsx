@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { ArrowRight, ArrowDown, Check, Zap, Shield } from "lucide-react";
 import { useHeroReveal, useCursorGlow } from "@/hooks/useScrollAnimation";
 import MagnifyText from "./MagnifyText";
-import HeroMesh from "./HeroMesh";
 import type { MeshAccent } from "./HeroMesh";
+
+// Defer the Three.js WebGL background so the ~1MB `three` bundle stays off the
+// critical render path. The mesh sits behind a solid dark backdrop, so there is
+// nothing to show while it streams in — a null fallback keeps first paint fast.
+const HeroMesh = lazy(() => import("./HeroMesh"));
 
 const Hero = () => {
   const ref = useHeroReveal();
@@ -17,7 +21,9 @@ const Hero = () => {
     >
       {/* Three.js interactive mesh background */}
       <div className="absolute inset-0 w-full h-full z-0">
-        <HeroMesh accent={meshAccent} />
+        <Suspense fallback={null}>
+          <HeroMesh accent={meshAccent} />
+        </Suspense>
       </div>
 
       {/* Ambient orbs — layered above mesh, below text (radial gradients, no blur) */}

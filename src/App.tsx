@@ -4,11 +4,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { AppProvider, useApp } from "@/contexts/AppContext";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import Index from "./pages/Index";
-import Storefront from "./pages/Storefront";
-import NotFound from "./pages/NotFound";
 import ProductModalWrapper from "./components/ProductModalWrapper";
+
+// Route-level code splitting: the storefront and 404 route pull in their own
+// data and UI, so they load on demand instead of bloating the landing bundle.
+const Storefront = lazy(() => import("./pages/Storefront"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 import GlobalAIChat from "./components/GlobalAIChat";
 import SettingsPanel from "./components/SettingsPanel";
 import ProductAIChatPopup from "./components/ProductAIChatPopup";
@@ -43,11 +46,13 @@ const AppContent = () => {
   // Normal marketing mode - show full website
   return (
     <>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/store" element={<Storefront />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/store" element={<Storefront />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
       <ProductModalWrapper />
       <GlobalAIChat />
       <SettingsPanel />
