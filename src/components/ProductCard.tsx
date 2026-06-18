@@ -1,6 +1,7 @@
-import { CheckCircle, Star, Sparkles } from 'lucide-react';
+import { CheckCircle, Star, Sparkles, Heart } from 'lucide-react';
 import { Product } from '@/lib/api';
 import { useApp } from '@/contexts/AppContext';
+import { useFavorites } from '@/hooks/useFavorites';
 import ProductModelViewer from './ProductModelViewer';
 import { Badge } from './ui/badge';
 
@@ -12,10 +13,18 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, viewMode = 'grid', onClick }: ProductCardProps) {
   const { openProductAIChat } = useApp();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const saved = isFavorite(product.id);
 
   const handleAIClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     openProductAIChat(product);
+  };
+
+  // Toggle wishlist without triggering the card's open handler.
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleFavorite(product.id);
   };
 
   if (viewMode === 'list') {
@@ -63,6 +72,19 @@ export default function ProductCard({ product, viewMode = 'grid', onClick }: Pro
             </div>
           </div>
           <div className="text-right flex flex-col items-end gap-2">
+            <button
+              onClick={handleFavoriteClick}
+              aria-pressed={saved}
+              aria-label={saved ? 'Remove from saved' : 'Save for later'}
+              className={`flex items-center justify-center w-8 h-8 rounded-full border transition-all ${
+                saved
+                  ? 'bg-crimson/20 border-crimson/30 text-crimson'
+                  : 'bg-white/[0.02] border-white/[0.06] text-[#B1B2B3] hover:text-crimson hover:border-crimson/30'
+              }`}
+              title={saved ? 'Remove from saved' : 'Save for later'}
+            >
+              <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
+            </button>
             <div className="font-serif text-lg text-[#FEFEFE] mb-1">{product.price}</div>
             <div className="text-xs text-[#B1B2B3]/50">{product.licenseType}</div>
             <button
@@ -115,14 +137,30 @@ export default function ProductCard({ product, viewMode = 'grid', onClick }: Pro
           </div>
         )}
 
-        {/* AI Button (top-right, always visible on hover) */}
-        <button
-          onClick={handleAIClick}
-          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-crimson/80 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-crimson hover:scale-110 shadow-lg"
-          title="Ask AI about this product"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-        </button>
+        {/* Top-right actions: save toggle + Ask AI */}
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+          {/* Save toggle — stays visible when saved, otherwise reveals on hover */}
+          <button
+            onClick={handleFavoriteClick}
+            aria-pressed={saved}
+            aria-label={saved ? 'Remove from saved' : 'Save for later'}
+            className={`w-8 h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110 shadow-lg ${
+              saved
+                ? 'bg-crimson text-white opacity-100'
+                : 'bg-black/40 text-white opacity-0 group-hover:opacity-100 hover:bg-crimson/80'
+            }`}
+            title={saved ? 'Remove from saved' : 'Save for later'}
+          >
+            <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+          </button>
+          <button
+            onClick={handleAIClick}
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-crimson/80 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-crimson hover:scale-110 shadow-lg"
+            title="Ask AI about this product"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+          </button>
+        </div>
 
         {/* Hover Overlay */}
         <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#060708]/95 via-[#060708]/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-out flex flex-col gap-2 z-20">
