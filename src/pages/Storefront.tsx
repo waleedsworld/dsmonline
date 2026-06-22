@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getProducts, Product } from '@/lib/api';
+import { getProducts, getProductById, Product } from '@/lib/api';
 import { useApp } from '@/contexts/AppContext';
+import { useFavorites } from '@/hooks/useFavorites';
 import SearchBar from '@/components/SearchBar';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Filter, Grid, List, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Filter, Grid, List, ChevronLeft, ChevronRight, ChevronDown, Heart } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -134,6 +135,7 @@ const SORT_OPTIONS = [
 
 export default function Storefront() {
   const { state, setFilters, setSortBy, openProduct } = useApp();
+  const { favorites, count: savedCount } = useFavorites();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -141,6 +143,8 @@ export default function Storefront() {
   const [totalPages, setTotalPages] = useState(1);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  // When enabled, the grid shows only the shopper's saved products.
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   // Sync URL params with state
   useEffect(() => {
@@ -150,9 +154,30 @@ export default function Storefront() {
     }
   }, [searchParams, openProduct]);
 
-  // Fetch products
+  // Fetch products. In "saved only" mode we resolve the favorited IDs directly
+  // (they can span multiple catalogue pages) instead of hitting the list API.
   useEffect(() => {
+    let cancelled = false;
     setIsLoading(true);
+
+    if (showSavedOnly) {
+      Promise.allSettled(favorites.map((id) => getProductById(id)))
+        .then((results) => {
+          if (cancelled) return;
+          const saved = results
+            .filter((r): r is PromiseFulfilledResult<Product> => r.status === 'fulfilled')
+            .map((r) => r.value);
+          setProducts(saved);
+          setTotalPages(1);
+        })
+        .finally(() => {
+          if (!cancelled) setIsLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     getProducts({
       page,
       limit: 20,
@@ -163,6 +188,7 @@ export default function Storefront() {
       q: state.searchQuery,
     })
       .then((data) => {
+        if (cancelled) return;
         setProducts(data.products);
         setTotalPages(data.totalPages || 1);
       })
@@ -170,9 +196,13 @@ export default function Storefront() {
         console.error('Failed to load products:', error);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       });
-  }, [page, state.sortBy, state.filters, state.searchQuery]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [page, state.sortBy, state.filters, state.searchQuery, showSavedOnly, favorites]);
 
   const handleFilterChange = (key: 'brand' | 'category' | 'licenseType', value: string) => {
     const current = state.filters[key];
@@ -203,6 +233,27 @@ export default function Storefront() {
           <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
             <SearchBar className="flex-1 max-w-md" />
             <div className="flex items-center gap-3">
+              {/* Saved-only toggle — filters the grid to wishlisted products */}
+              <button
+                onClick={() => {
+                  setShowSavedOnly((v) => !v);
+                  setPage(1);
+                }}
+                aria-pressed={showSavedOnly}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-sm border text-sm transition-colors ${
+                  showSavedOnly
+                    ? 'bg-crimson/20 border-crimson/30 text-crimson'
+                    : 'bg-white/[0.02] border-white/[0.06] text-[#B1B2B3] hover:text-[#FEFEFE]'
+                }`}
+                title="Show saved products"
+              >
+                <Heart className={`w-4 h-4 ${showSavedOnly ? 'fill-current' : ''}`} />
+                <span className="hidden sm:inline">Saved</span>
+                {savedCount > 0 && (
+                  <span className="text-xs font-medium">{savedCount}</span>
+                )}
+              </button>
+
               {/* View Mode Toggle (Desktop only) */}
               <div className="hidden md:flex items-center gap-1 bg-white/[0.02] border border-white/[0.06] rounded-sm p-1">
                 <button
@@ -337,14 +388,32 @@ export default function Storefront() {
               <>
                 {products.length === 0 ? (
                   <div className="text-center py-16">
-                    <p className="text-[#B1B2B3] mb-4">No products found</p>
-                    <Button
-                      variant="outline"
-                      onClick={clearFilters}
-                      className="border-white/[0.06] text-[#FEFEFE]"
-                    >
-                      Clear filters
-                    </Button>
+                    {showSavedOnly ? (
+                      <>
+                        <Heart className="w-8 h-8 mx-auto mb-4 text-[#B1B2B3]/40" />
+                        <p className="text-[#B1B2B3] mb-4">
+                          You haven&apos;t saved any products yet. Tap the heart on a product to add it here.
+                        </p>
+                        <Button
+                          variant="outline"
+                          onClick={() => setShowSavedOnly(false)}
+                          className="border-white/[0.06] text-[#FEFEFE]"
+                        >
+                          Browse all products
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-[#B1B2B3] mb-4">No products found</p>
+                        <Button
+                          variant="outline"
+                          onClick={clearFilters}
+                          className="border-white/[0.06] text-[#FEFEFE]"
+                        >
+                          Clear filters
+                        </Button>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <>
