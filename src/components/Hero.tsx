@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, ArrowDown, Check, Zap, Shield } from "lucide-react";
 import { useHeroReveal, useCursorGlow } from "@/hooks/useScrollAnimation";
+import { useExperiment } from "@/hooks/useExperiment";
 import MagnifyText from "./MagnifyText";
 import HeroMesh from "./HeroMesh";
 import type { MeshAccent } from "./HeroMesh";
@@ -9,6 +10,15 @@ const Hero = () => {
   const ref = useHeroReveal();
   const { containerRef, glowRef } = useCursorGlow();
   const [meshAccent, setMeshAccent] = useState<MeshAccent>("red");
+
+  // A/B test the primary CTA copy to see which framing drives more clicks.
+  const { isVariant, track } = useExperiment({
+    id: "hero-cta-copy",
+    variants: [{ id: "control" }, { id: "consult" }],
+  });
+  const primaryCtaLabel = isVariant("consult")
+    ? "Book a Free Consultation"
+    : "Talk to a Specialist";
 
   return (
     <section
@@ -65,9 +75,10 @@ const Hero = () => {
             className="btn-magnetic w-full sm:w-auto px-10 py-4 bg-[hsl(0_0%_100%/0.06)] border border-[hsl(0_0%_100%/0.15)] backdrop-blur-md text-[#FEFEFE] text-xs font-semibold uppercase tracking-[0.18em] rounded-sm hover:bg-azure/[0.12] hover:border-azure/40 hover:text-azure hover:shadow-azure-glow text-center flex items-center justify-center gap-3 group transition-all duration-400"
             onMouseEnter={() => setMeshAccent("azure")}
             onMouseLeave={() => setMeshAccent("red")}
+            onClick={() => track("cta_click", { metadata: { cta: "primary" } })}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-crimson group-hover:bg-azure transition-colors duration-300" />
-            Talk to a Specialist
+            {primaryCtaLabel}
             <ArrowRight className="w-3.5 h-3.5 opacity-50 transition-all group-hover:opacity-100 group-hover:translate-x-0.5" />
           </a>
           <a
