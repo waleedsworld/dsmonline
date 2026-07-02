@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Filter, Grid, List, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Filter, Grid, List, ChevronLeft, ChevronRight, ChevronDown, PackageSearch } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -206,6 +206,9 @@ export default function Storefront() {
               {/* View Mode Toggle (Desktop only) */}
               <div className="hidden md:flex items-center gap-1 bg-white/[0.02] border border-white/[0.06] rounded-sm p-1">
                 <button
+                  type="button"
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
                   onClick={() => setViewMode('grid')}
                   className={`p-1.5 rounded-sm transition-colors ${
                     viewMode === 'grid'
@@ -213,9 +216,12 @@ export default function Storefront() {
                       : 'text-[#B1B2B3] hover:text-[#FEFEFE]'
                   }`}
                 >
-                  <Grid className="w-4 h-4" />
+                  <Grid className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
                   onClick={() => setViewMode('list')}
                   className={`p-1.5 rounded-sm transition-colors ${
                     viewMode === 'list'
@@ -223,7 +229,7 @@ export default function Storefront() {
                       : 'text-[#B1B2B3] hover:text-[#FEFEFE]'
                   }`}
                 >
-                  <List className="w-4 h-4" />
+                  <List className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -285,8 +291,17 @@ export default function Storefront() {
                 {state.filters.brand.map((b) => (
                   <Badge
                     key={b}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Remove ${b} filter`}
                     className="bg-crimson/10 text-crimson border-crimson/20 cursor-pointer"
                     onClick={() => handleFilterChange('brand', b)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleFilterChange('brand', b);
+                      }
+                    }}
                   >
                     {b} ×
                   </Badge>
@@ -294,8 +309,17 @@ export default function Storefront() {
                 {state.filters.category.map((c) => (
                   <Badge
                     key={c}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Remove ${c} filter`}
                     className="bg-gold/10 text-gold border-gold/20 cursor-pointer"
                     onClick={() => handleFilterChange('category', c)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleFilterChange('category', c);
+                      }
+                    }}
                   >
                     {c} ×
                   </Badge>
@@ -303,8 +327,17 @@ export default function Storefront() {
                 {state.filters.licenseType.map((l) => (
                   <Badge
                     key={l}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Remove ${l} filter`}
                     className="bg-azure/10 text-azure border-azure/20 cursor-pointer"
                     onClick={() => handleFilterChange('licenseType', l)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleFilterChange('licenseType', l);
+                      }
+                    }}
                   >
                     {l} ×
                   </Badge>
@@ -322,13 +355,20 @@ export default function Storefront() {
 
             {/* Loading State */}
             {isLoading && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div
+                role="status"
+                aria-busy="true"
+                aria-label="Loading products"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+              >
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div
                     key={i}
+                    aria-hidden="true"
                     className="aspect-[3/4] bg-white/[0.02] border border-white/[0.06] rounded-md animate-pulse"
                   />
                 ))}
+                <span className="sr-only">Loading products…</span>
               </div>
             )}
 
@@ -336,15 +376,25 @@ export default function Storefront() {
             {!isLoading && (
               <>
                 {products.length === 0 ? (
-                  <div className="text-center py-16">
-                    <p className="text-[#B1B2B3] mb-4">No products found</p>
-                    <Button
-                      variant="outline"
-                      onClick={clearFilters}
-                      className="border-white/[0.06] text-[#FEFEFE]"
-                    >
-                      Clear filters
-                    </Button>
+                  <div className="text-center py-20 max-w-sm mx-auto">
+                    <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.03] border border-white/[0.06]">
+                      <PackageSearch className="w-6 h-6 text-[#B1B2B3]" aria-hidden="true" />
+                    </div>
+                    <h2 className="text-lg font-medium text-[#FEFEFE] mb-1.5">No products found</h2>
+                    <p className="text-sm text-[#B1B2B3] mb-6">
+                      {hasActiveFilters
+                        ? 'Try adjusting or clearing your filters to see more results.'
+                        : 'We couldn’t find anything matching your search. Try a different term.'}
+                    </p>
+                    {hasActiveFilters && (
+                      <Button
+                        variant="outline"
+                        onClick={clearFilters}
+                        className="border-white/[0.06] text-[#FEFEFE]"
+                      >
+                        Clear filters
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -367,29 +417,31 @@ export default function Storefront() {
 
                     {/* Pagination */}
                     {totalPages > 1 && (
-                      <div className="flex items-center justify-center gap-2 mt-12">
+                      <nav aria-label="Pagination" className="flex items-center justify-center gap-2 mt-12">
                         <Button
                           variant="outline"
                           size="sm"
+                          aria-label="Previous page"
                           onClick={() => setPage((p) => Math.max(1, p - 1))}
                           disabled={page === 1}
                           className="border-white/[0.06] text-[#FEFEFE]"
                         >
-                          <ChevronLeft className="w-4 h-4" />
+                          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                         </Button>
-                        <span className="text-sm text-[#B1B2B3] px-4">
+                        <span aria-live="polite" className="text-sm text-[#B1B2B3] px-4">
                           Page {page} of {totalPages}
                         </span>
                         <Button
                           variant="outline"
                           size="sm"
+                          aria-label="Next page"
                           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                           disabled={page === totalPages}
                           className="border-white/[0.06] text-[#FEFEFE]"
                         >
-                          <ChevronRight className="w-4 h-4" />
+                          <ChevronRight className="w-4 h-4" aria-hidden="true" />
                         </Button>
-                      </div>
+                      </nav>
                     )}
                   </>
                 )}
@@ -426,10 +478,14 @@ function CategoryFilterNode({
       <div className="flex items-center gap-1.5">
         {hasChildren && (
           <button
+            type="button"
+            aria-expanded={isExpanded}
+            aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name} subcategories`}
             onClick={() => setExpanded(!isExpanded)}
             className="p-0.5 text-[#B1B2B3]/50 hover:text-[#FEFEFE] transition-colors"
           >
             <ChevronDown
+              aria-hidden="true"
               className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
             />
           </button>
