@@ -17,7 +17,7 @@ DSM Online is a boutique e-commerce front end for a software-licensing business.
 <p align="center">
   <img src="assets/demo.gif" alt="DSM Online — animated walkthrough" width="100%" />
   <br />
-  <em>Drop a short screen-capture GIF at <code>assets/demo.gif</code> to bring this walkthrough to life.</em>
+  <em>Animated walkthrough of the landing page and storefront (<code>assets/demo.gif</code>).</em>
 </p>
 
 <p align="center">
