@@ -2,7 +2,23 @@
 
 > A premium, concierge-grade storefront for genuine software licensing — Microsoft, Adobe, Autodesk & more. Dark, cinematic, and just a little bit extra.
 
+<p align="center">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r182-000000?logo=threedotjs&logoColor=white" />
+  <img alt="Vitest" src="https://img.shields.io/badge/Tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-Personal-lightgrey" />
+</p>
+
 DSM Online is a boutique e-commerce front end for a software-licensing business. It pairs an editorial marketing site with a searchable storefront, live 3D product models, and a built-in AI shopping assistant. Think "luxury watch boutique," but the watches are Office 365 seats and AutoCAD licenses.
+
+<p align="center">
+  <img src="assets/demo.gif" alt="DSM Online — animated walkthrough" width="100%" />
+  <br />
+  <em>Drop a short screen-capture GIF at <code>assets/demo.gif</code> to bring this walkthrough to life.</em>
+</p>
 
 <p align="center">
   <img src="docs/media/hero-desktop.jpg" alt="DSM hero — Digital Software Market" width="100%" />
@@ -73,6 +89,10 @@ cp .env.example .env
 # then set VITE_API_BASE to your backend
 ```
 
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_BASE` | hosted API | Base URL for the DSM product & AI backend |
+
 ### Build for production
 
 ```sh
@@ -89,7 +109,40 @@ npm run preview   # serve the production build locally to sanity-check it
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run build:dev` | Build using development mode settings |
 
-## Project structure
+## Usage
+
+- **Browse the landing page** — scroll through the editorial sections; the hero mesh follows your cursor and every section reveals on scroll.
+- **Shop the storefront** — head to `/store`, then filter by brand, category, or license type, switch between grid and list views, sort, and search instantly.
+- **Spin a product in 3D** — open a product with a GLB model and drag to orbit it inside the `<model-viewer>`.
+- **Ask the concierge** — tap the floating chat button for the global AI assistant, or open a product's AI popup for context-aware help.
+- **Flip modes** — open the settings panel to switch between the full marketing experience and a stripped-down, chat-only view.
+
+## Architecture
+
+The app is a single-page React front end. Routing splits the editorial landing page from the storefront; a global `AppContext` holds cart, AI, and mode state; and a typed `api.ts` client is the single door to the DSM backend.
+
+```mermaid
+flowchart TD
+  subgraph Browser
+    Router[React Router]
+    Router --> Index[Index — landing]
+    Router --> Store[Storefront]
+    Index --> Sections[Hero / BrandSpotlight / RoleGrid / Trust ...]
+    Store --> Grid[Product grid + filters + search]
+    Sections --> Three[Three.js hero mesh]
+    Grid --> Viewer[model-viewer GLB]
+    Ctx[(AppContext — cart, AI, mode)]
+    Index -. reads/writes .-> Ctx
+    Store -. reads/writes .-> Ctx
+    Chat[Global AI chat + product popups] --> Ctx
+  end
+  Ctx --> API[lib/api.ts — typed client]
+  Grid --> API
+  Chat --> API
+  API --> Backend[(DSM product & AI backend)]
+```
+
+### Project structure
 
 ```
 src/
