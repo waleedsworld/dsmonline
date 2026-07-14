@@ -13,7 +13,7 @@ import TypingIndicator from './TypingIndicator';
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
-  actions?: Array<{ type: string; payload: any }>;
+  actions?: Array<{ type: string; payload: Record<string, unknown> }>;
   products?: Product[];
 }
 

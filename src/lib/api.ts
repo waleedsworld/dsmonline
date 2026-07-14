@@ -69,7 +69,7 @@ export interface AIChatResponse {
 
 export interface AIAction {
   type: 'OPEN_PRODUCT' | 'NAVIGATE' | 'APPLY_FILTERS' | 'SET_SEARCH' | 'SCROLL_TO';
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
 }
 
 // ── API Client Functions ───────────────────────────────────────────────────
@@ -127,7 +127,7 @@ export async function aiSearch(query: string): Promise<AISearchResponse> {
   return res.json();
 }
 
-export async function aiChat(message: string, context?: Record<string, any>): Promise<AIChatResponse> {
+export async function aiChat(message: string, context?: Record<string, unknown>): Promise<AIChatResponse> {
   const res = await fetch(`${API_BASE}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

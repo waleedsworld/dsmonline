@@ -25,7 +25,7 @@ interface AppContextType {
   setSearchQuery: (query: string) => void;
   setFilters: (filters: Partial<AppState['filters']>) => void;
   setSortBy: (sort: string) => void;
-  applyAIAction: (action: { type: string; payload: any }) => void;
+  applyAIAction: (action: { type: string; payload: Record<string, unknown> }) => void;
   setMarketingMode: (enabled: boolean) => void;
   setTheme: (theme: 'light' | 'dark') => void;
   setNavigate: (navigateFn: (path: string) => void) => void;
@@ -150,14 +150,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     navigateRef.current = navigateFn;
   }, []);
 
-  const applyAIAction = useCallback((action: { type: string; payload: any }) => {
+  const applyAIAction = useCallback((action: { type: string; payload: Record<string, unknown> }) => {
+    const payload = action.payload ?? {};
     switch (action.type) {
       case 'OPEN_PRODUCT':
-        openProduct(action.payload.productId);
+        openProduct(payload.productId as string);
         break;
-      case 'NAVIGATE':
+      case 'NAVIGATE': {
         // Navigate using React Router to avoid page reload
-        const path = action.payload.path || '/';
+        const path = (payload.path as string) || '/';
         try {
           if (navigateRef.current) {
             // Use React Router navigate (no page reload)
@@ -171,16 +172,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
           console.error('Navigation error:', error);
         }
         break;
+      }
       case 'APPLY_FILTERS':
-        setFilters(action.payload);
+        setFilters(payload as Partial<AppState['filters']>);
         break;
       case 'SET_SEARCH':
-        setSearchQuery(action.payload.query);
+        setSearchQuery(payload.query as string);
         break;
-      case 'SCROLL_TO':
-        const el = document.getElementById(action.payload.anchorId);
+      case 'SCROLL_TO': {
+        const el = document.getElementById(payload.anchorId as string);
         el?.scrollIntoView({ behavior: 'smooth' });
         break;
+      }
     }
   }, [openProduct, setFilters, setSearchQuery]);
 

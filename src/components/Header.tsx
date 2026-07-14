@@ -145,7 +145,7 @@ function NavModelCard({ model, onClick }: { model: FeaturedModel; onClick: () =>
       className="relative rounded-lg overflow-hidden border border-white/[0.06] bg-white/[0.02] hover:border-crimson/30 hover:bg-white/[0.05] transition-all duration-300 group/card cursor-pointer"
     >
       <div className="h-28 w-full relative">
-        {/* @ts-ignore */}
+        {/* @ts-expect-error model-viewer is a custom element without JSX typings */}
         <model-viewer
           src={src}
           alt={model.label}
