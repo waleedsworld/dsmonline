@@ -244,9 +244,14 @@ const Header = () => {
             onMouseEnter={() => setActiveMenu('microsoft')}
             onMouseLeave={() => setActiveMenu(null)}
           >
-            <button className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3">
-              <Monitor className="w-3.5 h-3.5 opacity-60" />
-              Microsoft <ChevronDown className="w-3 h-3 opacity-50" />
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={activeMenu === 'microsoft'}
+              className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3"
+            >
+              <Monitor className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              Microsoft <ChevronDown className="w-3 h-3 opacity-50" aria-hidden="true" />
             </button>
 
             {activeMenu === 'microsoft' && (
@@ -315,9 +320,14 @@ const Header = () => {
             onMouseEnter={() => setActiveMenu('autodesk')}
             onMouseLeave={() => setActiveMenu(null)}
           >
-            <button className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3">
-              <Box className="w-3.5 h-3.5 opacity-60" />
-              Autodesk <ChevronDown className="w-3 h-3 opacity-50" />
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={activeMenu === 'autodesk'}
+              className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3"
+            >
+              <Box className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              Autodesk <ChevronDown className="w-3 h-3 opacity-50" aria-hidden="true" />
             </button>
 
             {activeMenu === 'autodesk' && (
@@ -386,9 +396,14 @@ const Header = () => {
             onMouseEnter={() => setActiveMenu('more')}
             onMouseLeave={() => setActiveMenu(null)}
           >
-            <button className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3">
-              <Layers className="w-3.5 h-3.5 opacity-60" />
-              More <ChevronDown className="w-3 h-3 opacity-50" />
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={activeMenu === 'more'}
+              className="text-sm font-medium text-[#B1B2B3] hover:text-crimson transition-colors duration-300 tracking-wide h-full flex items-center gap-1 px-3"
+            >
+              <Layers className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              More <ChevronDown className="w-3 h-3 opacity-50" aria-hidden="true" />
             </button>
 
             {activeMenu === 'more' && (
@@ -448,10 +463,10 @@ const Header = () => {
           <div className="hidden md:block w-64">
             <SearchBar darkText={isOverLightSection} />
           </div>
-          <a href="#" className="text-[#B1B2B3] hover:text-crimson transition-colors duration-300"><User className="w-5 h-5" strokeWidth={1.5} /></a>
-          <a href="#" className="relative text-[#B1B2B3] hover:text-crimson transition-colors duration-300">
-            <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-crimson rounded-full" />
+          <a href="#" aria-label="Account" className="text-[#B1B2B3] hover:text-crimson transition-colors duration-300"><User className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" /></a>
+          <a href="#" aria-label="Shopping cart" className="relative text-[#B1B2B3] hover:text-crimson transition-colors duration-300">
+            <ShoppingBag className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+            <span aria-hidden="true" className="absolute -top-1 -right-1 w-2 h-2 bg-crimson rounded-full" />
           </a>
         </div>
       </div>

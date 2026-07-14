@@ -103,13 +103,14 @@ export default function SearchBar({ className = '', onProductSelect, darkText = 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <form onSubmit={handleSubmit} className="relative">
-        <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-300 ${darkText ? 'text-[#666666]/70' : 'text-[#B1B2B3]/50'}`} />
+        <Search aria-hidden="true" className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-300 ${darkText ? 'text-[#666666]/70' : 'text-[#B1B2B3]/50'}`} />
         <input
           ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.trim() && setIsOpen(true)}
+          aria-label="Search products, brands, or ask AI"
           placeholder="Search products, brands, or ask AI..."
           className={`w-full pl-10 pr-10 py-2.5 rounded-sm text-sm transition-all duration-300 focus:outline-none focus:border-crimson/50 ${
             darkText 
@@ -123,6 +124,7 @@ export default function SearchBar({ className = '', onProductSelect, darkText = 
         {!isLoading && query.trim() && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => {
               setQuery('');
               setIsOpen(false);
