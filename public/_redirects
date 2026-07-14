@@ -1,0 +1,2 @@
+# SPA fallback: let the client router resolve deep links like /store.
+/*    /index.html    200
