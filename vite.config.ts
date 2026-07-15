@@ -17,4 +17,18 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    // Split heavy dependencies into their own chunks so the initial
+    // payload stays lean and 3D assets only load when they're needed.
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-three": ["three", "@google/model-viewer"],
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-charts": ["recharts"],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 900,
+  },
 });
