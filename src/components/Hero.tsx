@@ -59,10 +59,10 @@ const Hero = () => {
         </div>
 
         {/* CTAs */}
-        <div className="hero-reveal flex items-center gap-6 justify-center">
+        <div className="hero-reveal flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-center w-full">
           <a
             href="#"
-            className="btn-magnetic px-10 py-4 bg-[hsl(0_0%_100%/0.06)] border border-[hsl(0_0%_100%/0.15)] backdrop-blur-md text-[#FEFEFE] text-xs font-semibold uppercase tracking-[0.18em] rounded-sm hover:bg-azure/[0.12] hover:border-azure/40 hover:text-azure hover:shadow-azure-glow text-center flex items-center justify-center gap-3 group transition-all duration-400"
+            className="btn-magnetic w-full sm:w-auto px-10 py-4 bg-[hsl(0_0%_100%/0.06)] border border-[hsl(0_0%_100%/0.15)] backdrop-blur-md text-[#FEFEFE] text-xs font-semibold uppercase tracking-[0.18em] rounded-sm hover:bg-azure/[0.12] hover:border-azure/40 hover:text-azure hover:shadow-azure-glow text-center flex items-center justify-center gap-3 group transition-all duration-400"
             onMouseEnter={() => setMeshAccent("azure")}
             onMouseLeave={() => setMeshAccent("red")}
           >
@@ -80,7 +80,7 @@ const Hero = () => {
         </div>
 
         {/* Trust indicators */}
-        <div className="hero-reveal mt-14 flex items-center gap-6 text-xs text-[#B1B2B3]/50 justify-center">
+        <div className="hero-reveal mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[#B1B2B3]/50 justify-center">
           <span className="flex items-center gap-1.5"><Check className="w-3 h-3 text-crimson/60" /> 100% Genuine</span>
           <span className="flex items-center gap-1.5"><Zap className="w-3 h-3 text-crimson/60" /> Instant Digital Delivery</span>
           <span className="flex items-center gap-1.5"><Shield className="w-3 h-3 text-crimson/60" /> Lifetime Warranty</span>
